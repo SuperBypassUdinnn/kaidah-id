@@ -1,0 +1,10 @@
+[Unit]
+Description=kaidah-id monthly EYD V sync
+Documentation=https://github.com/SuperBypassUdinnn/kaidah-id
+After=internet-online.target
+Wants=internet-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kaidah-id sync --notify
+Environment=KAIDAH_ID_DATA_DIR=%h/.local/share/kaidah-id

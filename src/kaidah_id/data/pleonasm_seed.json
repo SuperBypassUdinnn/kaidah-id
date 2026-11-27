@@ -1,0 +1,116 @@
+[
+  {
+    "pattern": "agar supaya",
+    "regex": "\\bagar\\s+supaya\\b",
+    "suggestion": "gunakan salah satu: \"agar\" atau \"supaya\"",
+    "note": "Konjungsi bermakna ganda (pleonasme)"
+  },
+  {
+    "pattern": "demi untuk",
+    "regex": "\\bdemi\\s+untuk\\b",
+    "suggestion": "gunakan salah satu: \"demi\" atau \"untuk\"",
+    "note": "Preposisi bermakna ganda (pleonasme)"
+  },
+  {
+    "pattern": "para hadirin",
+    "regex": "\\bpara\\s+hadirin\\b",
+    "suggestion": "gunakan \"hadirin\" saja karena sudah bermakna jamak",
+    "note": "Bentuk jamak ganda (pleonasme)"
+  },
+  {
+    "pattern": "adalah merupakan",
+    "regex": "\\badalah\\s+merupakan\\b",
+    "suggestion": "gunakan salah satu: \"adalah\" atau \"merupakan\"",
+    "note": "Verba kopula ganda (pleonasme)"
+  },
+  {
+    "pattern": "sangat ... sekali",
+    "regex": "\\bsangat\\s+\\w+\\s+sekali\\b",
+    "suggestion": "gunakan \"sangat ...\" atau \"... sekali\" saja",
+    "note": "Penegas tingkat ganda (pleonasme)"
+  },
+  {
+    "pattern": "amat ... sekali",
+    "regex": "\\bamat\\s+\\w+\\s+sekali\\b",
+    "suggestion": "gunakan \"amat ...\" atau \"... sekali\" saja",
+    "note": "Penegas tingkat ganda (pleonasme)"
+  },
+  {
+    "pattern": "banyak ... -nya",
+    "regex": "\\bbanyak\\s+([a-z]+)-\\1nya\\b",
+    "suggestion": "hilangkan pengulangan kata setelah \"banyak\"",
+    "note": "Bentuk jamak ganda dengan kata ulang (pleonasme)"
+  },
+  {
+    "pattern": "sejak dari",
+    "regex": "\\bsejak\\s+dari\\b",
+    "suggestion": "gunakan salah satu: \"sejak\" atau \"dari\"",
+    "note": "Preposisi bermakna ganda (pleonasme)"
+  },
+  {
+    "pattern": "hanya ... saja",
+    "regex": "\\bhanya\\s+(?:\\w+\\s+){1,3}saja\\b",
+    "suggestion": "gunakan \"hanya ...\" atau \"... saja\" tanpa keduanya sekaligus",
+    "note": "Pembatas ganda (pleonasme)"
+  },
+  {
+    "pattern": "cuma ... saja",
+    "regex": "\\bcuma\\s+(?:\\w+\\s+){1,3}saja\\b",
+    "suggestion": "gunakan \"hanya ...\" dalam ragam baku tanpa tambahan \"saja\"",
+    "note": "Pembatas ganda (pleonasme)"
+  },
+  {
+    "pattern": "naik ke atas",
+    "regex": "\\bnaik\\s+ke\\s+atas\\b",
+    "suggestion": "gunakan \"naik\" saja",
+    "note": "Arah gerak redundan (pleonasme)"
+  },
+  {
+    "pattern": "turun ke bawah",
+    "regex": "\\bturun\\s+ke\\s+bawah\\b",
+    "suggestion": "gunakan \"turun\" saja",
+    "note": "Arah gerak redundan (pleonasme)"
+  },
+  {
+    "pattern": "mundur ke belakang",
+    "regex": "\\bmundur\\s+ke\\s+belakang\\b",
+    "suggestion": "gunakan \"mundur\" saja",
+    "note": "Arah gerak redundan (pleonasme)"
+  },
+  {
+    "pattern": "maju ke depan",
+    "regex": "\\bmaju\\s+ke\\s+depan\\b",
+    "suggestion": "gunakan \"maju\" saja",
+    "note": "Arah gerak redundan (pleonasme)"
+  },
+  {
+    "pattern": "masuk ke dalam",
+    "regex": "\\bmasuk\\s+ke\\s+dalam\\b",
+    "suggestion": "gunakan \"masuk ke\" atau \"masuk\" saja",
+    "note": "Arah gerak redundan (pleonasme)"
+  },
+  {
+    "pattern": "saling tolong-menolong",
+    "regex": "\\bsaling\\s+tolong-menolong\\b",
+    "suggestion": "gunakan \"tolong-menolong\" atau \"saling menolong\"",
+    "note": "Resiprokal ganda (pleonasme)"
+  },
+  {
+    "pattern": "saling bantu-membantu",
+    "regex": "\\bsaling\\s+bantu-membantu\\b",
+    "suggestion": "gunakan \"bantu-membantu\" atau \"saling membantu\"",
+    "note": "Resiprokal ganda (pleonasme)"
+  },
+  {
+    "pattern": "sangat amat",
+    "regex": "\\bsangat\\s+amat\\b",
+    "suggestion": "gunakan salah satu: \"sangat\" atau \"amat\"",
+    "note": "Adverbia derajat ganda (pleonasme)"
+  },
+  {
+    "pattern": "hanya semata-mata",
+    "regex": "\\bhanya\\s+semata-mata\\b",
+    "suggestion": "gunakan salah satu: \"hanya\" atau \"semata-mata\"",
+    "note": "Pembatas ganda (pleonasme)"
+  }
+]
