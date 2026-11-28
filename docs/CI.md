@@ -16,7 +16,8 @@ protection for `kaidah-id`. The workflows live in `.github/workflows/`.
 
 `CI` runs on every pull request and on every push to `main`. Jobs share a
 `uv` cache keyed on `uv.lock`, and superseded runs are cancelled through a
-concurrency group.
+concurrency group. Every third-party action is pinned to a commit SHA with a
+version comment, and Dependabot keeps those pins current.
 
 1. **Lint and format** — `ruff check` and `ruff format --check`.
 2. **Test (Python 3.12, 3.13, 3.14)** — the full `pytest` suite with coverage,
