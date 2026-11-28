@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -125,19 +126,21 @@ def test_completions_fish_emits_valid_script() -> None:
     """completions fish emits valid fish script (fish --no-execute passes)."""
     result = run_cli_module("completions", "fish")
     assert result.returncode == 0, f"completions fish failed: {result.stderr}"
-    # Verify fish syntax if fish is available
+    assert result.stdout.strip(), "Fish completions should produce output"
+
+    fish_bin = shutil.which("fish")
+    if fish_bin is None:
+        pytest.skip("fish is not installed on this host")
+
     fish_check = subprocess.run(
-        ["fish", "--no-execute"],
+        [fish_bin, "--no-execute"],
         input=result.stdout,
         capture_output=True,
         text=True,
     )
-    if fish_check.returncode != 0:
-        # Fish might not be installed; just check it produces output
-        assert result.stdout.strip(), "Fish completions should produce output"
-    else:
-        # If fish is available, syntax should pass
-        pass
+    assert fish_check.returncode == 0, (
+        f"Fish completion script has syntax errors: {fish_check.stderr}"
+    )
 
 
 # ===== __complete Tests =====
