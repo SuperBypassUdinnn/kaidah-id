@@ -29,7 +29,8 @@ version comment, and Dependabot keeps those pins current.
    clean virtual environment and runs `kaidah-id --help` and `kaidah-id status`
    as a packaging smoke test. Artifacts are retained for 14 days.
 5. **Dependency review** — pull requests only. Fails on `high` or `critical`
-   advisories in newly introduced dependencies.
+   advisories in newly introduced dependencies. It is a required check, so a
+   pull request cannot merge while such an advisory is introduced.
 6. **CI Success** — aggregate gate that fails unless every required job above
    reports `success`. Branch protection requires this single check.
 
@@ -44,6 +45,8 @@ The `main` branch is guarded by the repository ruleset `Protect main`:
 - Repository administrators may bypass the rules only through a pull request
   (`bypass_mode: pull_request`), which preserves an emergency path without
   allowing direct pushes.
+- CodeQL `Analyze Python` runs on the same events but is not a required check,
+  so analysis latency cannot block a merge.
 
 Inspect the live configuration with:
 
