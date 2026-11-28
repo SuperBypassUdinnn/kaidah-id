@@ -1,6 +1,22 @@
 # kaidah-id
 
+[![CI](https://github.com/SuperBypassUdinnn/kaidah-id/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperBypassUdinnn/kaidah-id/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/SuperBypassUdinnn/kaidah-id/actions/workflows/codeql.yml/badge.svg)](https://github.com/SuperBypassUdinnn/kaidah-id/actions/workflows/codeql.yml)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+
+Standalone Indonesian language standards toolkit and deterministic mechanical
+document auditor grounded in official Badan Bahasa sources: EYD V, KBBI VI, and
+PASTI.
+
 Production project initialized with **project-scaffold**.
+
+## Continuous Integration
+
+Every push to `main` and every pull request runs lint, the test suite on Python
+3.12, 3.13, and 3.14, documentation drift and backlog parity gates, a wheel
+build with an install smoke test, and CodeQL security analysis. Releases are
+produced from `v*.*.*` tags. See [docs/CI.md](docs/CI.md) for the pipeline,
+branch protection rules, and release process.
 
 - **Architecture Mode**: `standalone`
 - **Active Stacks**: `python`

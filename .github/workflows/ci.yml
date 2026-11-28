@@ -1,27 +1,177 @@
-name: CI Quality Gate
+name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
-    branches: [main, dev]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUNBUFFERED: "1"
+  UV_LINK_MODE: copy
 
 jobs:
-  verify:
-    name: Lint, Test, & Contract Verification
+  lint:
+    name: Lint and format
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
         with:
-          python-version: '3.11'
-      - name: Install Python Linters & Test tools
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install project and dev dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff format check
+        run: uv run ruff format --check --diff .
+
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install project and dev dependencies
+        run: uv sync --locked
+
+      - name: Run test suite with coverage
         run: |
-          python -m pip install --upgrade pip
-          pip install ruff pytest
-      - name: Run Quality Verification Pipeline
-        run: python3 scripts/verify_pipeline.py
-      - name: Verify Planning & Backlog Parity
-        run: python3 scripts/sync_backlog_status.py --check
+          uv run pytest -q \
+            --cov=kaidah_id \
+            --cov-report=term-missing \
+            --cov-report=xml \
+            --cov-fail-under=75
+
+      - name: Upload coverage report
+        if: matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 14
+
+  docs:
+    name: Docs and backlog parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install project and dev dependencies
+        run: uv sync --locked
+
+      - name: Documentation drift gate
+        run: uv run python scripts/doc_drift_check.py --check
+
+      - name: Planning and backlog parity
+        run: uv run python scripts/sync_backlog_status.py --check
+
+  build:
+    name: Build distribution
+    runs-on: ubuntu-latest
+    needs: [lint, test, docs]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Smoke-test the installed wheel
+        run: |
+          uv venv /tmp/wheel-smoke
+          uv pip install --python /tmp/wheel-smoke/bin/python dist/*.whl
+          /tmp/wheel-smoke/bin/kaidah-id --help > /dev/null
+          /tmp/wheel-smoke/bin/kaidah-id status > /dev/null
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  gate:
+    name: CI Success
+    runs-on: ubuntu-latest
+    needs: [lint, test, docs, build]
+    if: always()
+    steps:
+      - name: Verify every required job succeeded
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          failed=0
+          for pair in "lint:$LINT_RESULT" "test:$TEST_RESULT" "docs:$DOCS_RESULT" "build:$BUILD_RESULT"; do
+            job="${pair%%:*}"
+            result="${pair##*:}"
+            echo "$job: $result"
+            if [ "$result" != "success" ]; then
+              failed=1
+            fi
+          done
+          exit "$failed"
