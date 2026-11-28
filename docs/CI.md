@@ -64,6 +64,7 @@ uv sync --locked
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest -q --cov=kaidah_id --cov-fail-under=75
+uv audit --locked
 uv run python scripts/doc_drift_check.py --check
 uv run python scripts/sync_backlog_status.py --check
 uv run python scripts/verify_pipeline.py
