@@ -135,27 +135,26 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  dependency-review:
-    name: Dependency review
+  audit:
+    name: Dependency audit
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Audit locked dependencies
+        run: uv audit --locked
 
   gate:
     name: CI Success
     runs-on: ubuntu-latest
-    needs: [lint, test, docs, build]
+    needs: [lint, test, docs, audit, build]
     if: always()
     steps:
       - name: Verify every required job succeeded
@@ -163,10 +162,11 @@ jobs:
           LINT_RESULT: ${{ needs.lint.result }}
           TEST_RESULT: ${{ needs.test.result }}
           DOCS_RESULT: ${{ needs.docs.result }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
           BUILD_RESULT: ${{ needs.build.result }}
         run: |
           failed=0
-          for pair in "lint:$LINT_RESULT" "test:$TEST_RESULT" "docs:$DOCS_RESULT" "build:$BUILD_RESULT"; do
+          for pair in "lint:$LINT_RESULT" "test:$TEST_RESULT" "docs:$DOCS_RESULT" "audit:$AUDIT_RESULT" "build:$BUILD_RESULT"; do
             job="${pair%%:*}"
             result="${pair##*:}"
             echo "$job: $result"
