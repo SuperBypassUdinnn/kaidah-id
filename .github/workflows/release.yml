@@ -43,7 +43,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           tag_version="${RELEASE_TAG#v}"
-          project_version="$(uv run python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          project_version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
           echo "tag=$tag_version project=$project_version"
           if [ "$tag_version" != "$project_version" ]; then
             echo "::error::Tag $tag_version does not match pyproject version $project_version"
