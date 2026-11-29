@@ -55,6 +55,17 @@ ghx api repos/OWNER/kaidah-id/rulesets
 ghx api repos/OWNER/kaidah-id/rulesets/<id>
 ```
 
+## Repository settings
+
+These settings live in the repository configuration rather than in a file:
+
+- Merge commits are disabled; squash and rebase merges are allowed, and squash
+  uses the pull request title as the commit subject.
+- Merged branches are deleted automatically, and auto-merge is enabled so a
+  pull request can be queued once its required checks pass.
+- Secret scanning, secret scanning push protection, Dependabot alerts, and
+  Dependabot security updates are enabled.
+
 ## Local parity
 
 Run the same checks locally before pushing:
