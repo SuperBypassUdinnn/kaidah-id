@@ -251,7 +251,12 @@ def _find_closing_inline_math(text: str, start: int) -> int:
 
 
 def _find_closing_delim(text: str, start: int, delim: str) -> int:
-    """Find matching closing emphasis delimiter (* or _), skipping code and escapes."""
+    """Find a matching emphasis delimiter run, skipping code and escapes.
+
+    Multi-character openers may close with a longer run. The returned position
+    points at the final delimiter-length slice, leaving any leading delimiters
+    available to a nested span.
+    """
     dlen = len(delim)
     dchar = delim[0]
     i = start
@@ -271,21 +276,20 @@ def _find_closing_delim(text: str, start: int, delim: str) -> int:
                 continue
             i = tick_end
             continue
-        if text.startswith(delim, i):
+        if ch == dchar:
+            run_end = i
+            while run_end < n and text[run_end] == dchar:
+                run_end += 1
+            run_len = run_end - i
             prev_ch = text[i - 1] if i > 0 else ""
-            next_ch = text[i + dlen] if i + dlen < n else ""
-            prev_is_same = prev_ch == dchar
-            next_is_same = next_ch == dchar
-            if not prev_is_same and not next_is_same and not prev_ch.isspace():
+            next_ch = text[run_end] if run_end < n else ""
+            can_close = run_len == dlen or (dlen > 1 and run_len > dlen)
+            if can_close and not prev_ch.isspace():
                 if dchar == "_" and next_ch.isalnum():
-                    i += dlen
+                    i = run_end
                     continue
-                return i
-            # Skip over longer delimiter run of the same character.
-            j = i
-            while j < n and text[j] == dchar:
-                j += 1
-            i = j
+                return i + (run_len - dlen)
+            i = run_end
             continue
         i += 1
     return -1
