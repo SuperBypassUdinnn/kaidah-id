@@ -191,6 +191,48 @@ def test_markdown_parser_skips_non_prose_and_preserves_lines_and_styles() -> Non
     assert i_span.italic is True
 
 
+def test_markdown_parser_handles_nested_bold_and_italic_delimiter_runs() -> None:
+    md = (
+        "**Auto *Scaling*** Fitur cloud yang secara otomatis ... *traffic* menurun.\n"
+        "\n"
+        "***Auto Scaling***: ... *traffic* menurun.\n"
+    )
+
+    doc = parse_markdown(md, "laporan.md")
+    _assert_spans_aligned(doc)
+    paragraphs = [block for block in doc.blocks if block.kind == "paragraph"]
+    assert len(paragraphs) == 2
+
+    nested = paragraphs[0]
+    assert nested.plain_text == (
+        "Auto Scaling Fitur cloud yang secara otomatis ... traffic menurun."
+    )
+    scaling = nested.span_at(nested.plain_text.index("Scaling"))
+    assert scaling is not None
+    assert scaling.bold is True
+    assert scaling.italic is True
+
+    fitur = nested.span_at(nested.plain_text.index("Fitur"))
+    assert fitur is not None
+    assert fitur.bold is False
+    assert fitur.italic is False
+
+    traffic = nested.span_at(nested.plain_text.index("traffic"))
+    assert traffic is not None
+    assert traffic.italic is True
+
+    standalone = paragraphs[1]
+    assert standalone.plain_text == "Auto Scaling: ... traffic menurun."
+    both = standalone.span_at(standalone.plain_text.index("Auto Scaling"))
+    assert both is not None
+    assert both.bold is True
+    assert both.italic is True
+
+    standalone_traffic = standalone.span_at(standalone.plain_text.index("traffic"))
+    assert standalone_traffic is not None
+    assert standalone_traffic.italic is True
+
+
 def test_markdown_parser_lists_tables_quotes_urls_and_currency() -> None:
     md = (
         "# Pengujian\n"

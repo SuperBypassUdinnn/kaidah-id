@@ -437,6 +437,37 @@ class TestCapitalizationPleonasmRule:
 class TestAuditEngine:
     """Tests for audit_file, audit_text, and AuditResult gate contract."""
 
+    def test_audit_text_nested_emphasis_preserves_genuine_italic_findings(
+        self,
+    ) -> None:
+        """Nested emphasis does not create false italic findings."""
+        md = (
+            "**Auto *Scaling*** Fitur cloud yang secara otomatis ... *traffic* menurun.\n"
+            "***Auto Scaling***: ... *traffic* menurun.\n"
+            "Scaling adalah istilah asing yang belum dicetak miring.\n"
+            "*Fitur* adalah kata serapan yang perlu dicetak miring.\n"
+        )
+
+        result = audit_text(
+            md, "repo", format_name="markdown", profile="akademik-teknis"
+        )
+
+        italic_findings = [
+            finding
+            for finding in result.findings
+            if finding.rule_id in {"K-MIRING-01", "K-MIRING-02"}
+        ]
+        assert [(finding.rule_id, finding.problem) for finding in italic_findings] == [
+            (
+                "K-MIRING-01",
+                'istilah asing "Scaling" belum dicetak miring',
+            ),
+            (
+                "K-MIRING-02",
+                'istilah serapan KBBI "Fitur" tidak perlu dicetak miring',
+            ),
+        ]
+
     def test_audit_text_clean_document_exit_code_0(self, tmp_path: Path) -> None:
         """Clean Indonesian Markdown with English Abstract/Daftar Pustaka, fenced code, and italicized *throughput* -> gate_passed=True, exit_code=0."""
         md = """# Abstrak

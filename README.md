@@ -53,6 +53,13 @@ Verify that governing documentation stays synchronized with code changes:
 python3 scripts/doc_drift_check.py --check
 ```
 
+## Markdown Emphasis Handling
+
+The Markdown parser recognizes `*italic*`, `**bold**`, `***bold italic***`, and
+nested emphasis such as `**prefix *italic term***`. Audit rules evaluate each
+term from its rendered emphasis state, so K-MIRING-01 and K-MIRING-02 do not
+depend on positional pairing of delimiter characters.
+
 ## Repository Structure
 
 ```text
